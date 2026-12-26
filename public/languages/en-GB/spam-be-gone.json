@@ -43,6 +43,13 @@
   "hcaptcha-secret-key": "hCaptcha Secret Key",
   "cfturnstile-site-key": "Cloudflare Turnstile Site Key",
   "cfturnstile-api-key": "Cloudflare Turnstile API Key",
+  "vpndetection-topic-1": "To show the country and network of each registration in the queue, and list one through a VPN or Tor under suspected spam. The registration's IP address is sent to VPNDetection. You need an API key, get a free one from ",
+  "vpndetection-api-key": "VPNDetection API Key",
+  "enable-vpndetection-queue": "Hold registrations through a VPN or Tor for approval, even when the registration queue is off",
+  "terms": "Terms",
+  "privacy": "Privacy",
+  "country": "Country",
+  "network": "Network",
   "empty-fields-not-allowed": "Empty fields not allowed!",
   "reload-required": "Reload Required",
   "reload-required-message": "Please reload your NodeBB to have your changes take effect"

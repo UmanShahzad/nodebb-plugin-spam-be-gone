@@ -17,6 +17,7 @@ const pluginData = require('./plugin.json');
 const akismet = require('./lib/akismet');
 const stopforumspam = require('./lib/stopforumspam');
 const cfturnstile = require('./lib/turnstile');
+const vpndetection = require('./lib/vpndetection');
 
 let honeypot;
 let recaptchaArgs;
@@ -104,6 +105,14 @@ Plugin.load = async function (params) {
 
 	if (settings.stopforumspamApiKey) {
 		stopforumspam.api_key = settings.stopforumspamApiKey;
+	}
+
+	if (settings.vpndetectionEnabled === 'on') {
+		if (settings.vpndetectionApiKey) {
+			vpndetection.api_key = settings.vpndetectionApiKey;
+		} else {
+			winston.error(`[plugins/${pluginData.nbbId}] VPNDetection API Key not set!`);
+		}
 	}
 
 	pluginSettings = settings;
@@ -414,9 +423,66 @@ Plugin.checkLogin = async function (data) {
 	return data;
 };
 
+function vpndetectionActive() {
+	return pluginSettings.vpndetectionEnabled === 'on' && !!vpndetection.api_key;
+}
+
+// one lookup per registration, and only for one that is queued or may be because of it
+Plugin.shouldQueue = async function (data) {
+	delete data.userData.vpndetection; // userData is the request body
+
+	const holdVpn = pluginSettings.vpndetectionQueueEnabled === 'on';
+	if (!vpndetectionActive() || !data.req.ip || (!data.queue && !holdVpn)) {
+		return data;
+	}
+	try {
+		const result = await vpndetection.check(data.req.ip.replace('::ffff:', ''));
+		if (holdVpn && (result.vpn || result.tor)) {
+			data.queue = true;
+		}
+		if (data.queue) {
+			data.userData.vpndetection = JSON.stringify(result);
+		}
+	} catch (err) {
+		// a failed lookup never stops a registration
+		winston.error(`[plugins/${pluginData.nbbId}][vpndetection-error] ${err.message}`);
+	}
+	return data;
+};
+
+Plugin.addToApprovalQueue = async function (data) {
+	if (data.userData.vpndetection) {
+		data.data.vpndetection = data.userData.vpndetection;
+	}
+	return data;
+};
+
+Plugin.registrationQueueHeaders = async function (data) {
+	if (vpndetectionActive()) {
+		data.headers.push({ label: '[[spam-be-gone:country]]' }, { label: '[[spam-be-gone:network]]' });
+	}
+	return data;
+};
+
+function augmentWithNetwork(user) {
+	const result = user.vpndetection ? JSON.parse(user.vpndetection) : {};
+	const kind = (result.vpn && 'VPN') || (result.tor && 'Tor');
+	if (kind) {
+		user.spamSuspected = true;
+	}
+	user.customRows = user.customRows || [];
+	user.customRows.push(
+		{ value: result.country || '' },
+		{ value: [result.network, kind && `(${kind})`].filter(Boolean).join(' ') }
+	);
+}
+
 Plugin.getRegistrationQueue = async function (data) {
 	if (pluginSettings.stopforumspamEnabled) {
 		await Promise.all(data.users.map(augmentWitSpamData));
+	}
+	if (vpndetectionActive()) {
+		data.users.forEach(augmentWithNetwork);
 	}
 	return data;
 };

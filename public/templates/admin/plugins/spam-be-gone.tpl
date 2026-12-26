@@ -10,7 +10,8 @@
                 <a target="_blank" href="https://github.com/julianlam/project-honeypot">project-honeypot</a>,
                 <a target="_blank" href="http://www.google.com/recaptcha">Google reCAPTCHA</a>,
                 <a target="_blank" href="https://www.stopforumspam.com/">stopforumspam</a>,
-                <a target="_blank" href="https://github.com/vastus/node-hcaptcha#readme">hcaptcha</a>
+                <a target="_blank" href="https://github.com/vastus/node-hcaptcha#readme">hcaptcha</a>,
+                <a target="_blank" href="https://vpndetection.io/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=integration-nodebb-plugin-spam-be-gone">vpndetection</a>
             </p>
             <p class="mb-0">
                 {{tx("spam-be-gone:admin-topic-end")}}
@@ -28,6 +29,7 @@
                 <li role="presentation" class="nav-item"><a class="nav-link" href="#sfs" aria-controls="sfs" role="tab" data-bs-toggle="tab">StopForumSpam</a></li>
                 <li role="presentation" class="nav-item"><a class="nav-link" href="#hCaptcha" aria-controls="hCaptcha" role="tab" data-bs-toggle="tab">hCaptcha</a></li>
                 <li role="presentation" class="nav-item"><a class="nav-link" href="#cfturnstile" aria-controls="cfturnstile" role="tab" data-bs-toggle="tab">Cloudflare Turnstile</a></li>
+                <li role="presentation" class="nav-item"><a class="nav-link" href="#vpndetection" aria-controls="vpndetection" role="tab" data-bs-toggle="tab">VPNDetection</a></li>
             </ul>
 
             <form role="form" class="{nbbId}-settings">
@@ -173,6 +175,28 @@
                                 <div class="form-check">
                                     <input class="form-check-input" type="checkbox" id="loginCfturnstileEnabled" name="loginCfturnstileEnabled"/>
                                     <label class="form-check-label">{{tx("spam-be-gone:enable-cfturnstile-login")}}</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div role="tabpanel" class="tab-pane fade" id="vpndetection">
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" data-toggle-target="#vpndetectionApiKey,#vpndetectionQueueEnabled" type="checkbox" id="vpndetectionEnabled" name="vpndetectionEnabled"/>
+                                    <label class="form-check-label">{{tx("spam-be-gone:enable-x", "VPNDetection")}}</label>
+                                </div>
+                                <p class="form-text">
+                                    {{tx("spam-be-gone:vpndetection-topic-1")}}<a target="_blank" href="https://app.vpndetection.io/auth/signup?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=integration-nodebb-plugin-spam-be-gone">vpndetection.io</a>
+                                    (<a target="_blank" href="https://vpndetection.io/terms?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=integration-nodebb-plugin-spam-be-gone">{{tx("spam-be-gone:terms")}}</a>, <a target="_blank" href="https://vpndetection.io/privacy?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=integration-nodebb-plugin-spam-be-gone">{{tx("spam-be-gone:privacy")}}</a>)
+                                </p>
+                                <div class="mb-3">
+                                    <label class="form-label" for="vpndetectionApiKey">{{tx("spam-be-gone:vpndetection-api-key")}}</label>
+                                    <input type="text" class="form-control" id="vpndetectionApiKey" name="vpndetectionApiKey"/>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="vpndetectionQueueEnabled" name="vpndetectionQueueEnabled"/>
+                                    <label class="form-check-label" for="vpndetectionQueueEnabled">{{tx("spam-be-gone:enable-vpndetection-queue")}}</label>
                                 </div>
                             </div>
                         </div>

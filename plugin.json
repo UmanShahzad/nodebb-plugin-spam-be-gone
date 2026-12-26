@@ -58,6 +58,21 @@
       "priority": 5
     },
     {
+      "hook": "filter:register.shouldQueue",
+      "method": "shouldQueue",
+      "priority": 5
+    },
+    {
+      "hook": "filter:user.addToApprovalQueue",
+      "method": "addToApprovalQueue",
+      "priority": 5
+    },
+    {
+      "hook": "filter:admin.registrationQueue.customHeaders",
+      "method": "registrationQueueHeaders",
+      "priority": 5
+    },
+    {
       "hook": "filter:user.getRegistrationQueue",
       "method": "getRegistrationQueue",
       "priority": 5
